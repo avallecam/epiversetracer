@@ -49,29 +49,25 @@ fit_estimates <- epicontacts::make_epicontacts(
 # mean = R = (population) reproduction number
 # size = k = dispersion parameter
 
-# connect parameters to simulate transmission chains ---------------------
+# simulate transmission chains -------------------------------------------
 
-# access discrete generation time approximation --------------------------
+fit_estimates
 
-#rnbinom
-mers_serial_interval <- epiparameter::epiparameter_db(
+mers_gener <- epiparameter::epiparameter_db(
   disease = "mers",
   epi_name = "serial",
   single_epiparameter = TRUE
-) %>% 
-  epiparameter::discretise()
+)
 
-# simulate transmission chains -------------------------------------------
+set.seed(33)
 
-mers_chains <- epichains::simulate_chains(
-  n_chains = 1000,
+epichains::simulate_chains(
+  n_chains = 100,
   statistic = "size",
   offspring_dist = rnbinom,
   mu = fit_estimates$estimate["mu"],
   size = fit_estimates$estimate["size"],
-  generation_time = as.function(mers_serial_interval, func_type = "generate")
-)
+  generation_time = as.function(mers_gener,func_type = "generate")
+) %>% 
+  summary()
 
-summary(mers_chains)
-# aggregate(mers_chains,by = "time") %>% plot()
-# aggregate(mers_chains,by = "generation") %>% plot()
